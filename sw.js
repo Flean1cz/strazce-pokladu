@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.40.0'; // popupy: Arkád gratulace + jednotný rám
+const VERSION = 'v2.41.0'; // Arkád mudrc: velká scéna v popupech a čtečce
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
@@ -31,7 +31,8 @@ const WARMUP_ASSETS = [
   './assets/chest-spend.svg', './assets/jar-save.svg', './assets/chest-give.svg',
   './assets/pyramida.svg',
   './assets/mg/arkad-expressions.svg', './assets/mg/coin.svg'
-  // ikony her (assets/mg/icons-*.svg) se načítají líně a drží je runtime cache
+  // ikony her (assets/mg/icons-*.svg) a scéna Arkáda mudrce
+  // (assets/arkad-mudrc.svg) se načítají líně a drží je runtime cache
 ];
 
 // ═══ INSTALL ═══
