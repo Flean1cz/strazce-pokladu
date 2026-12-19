@@ -135,6 +135,13 @@
   width: 100%; height: 100%;
   object-fit: contain;
 }
+#intro-skip {
+  position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 1; padding: 10px 18px; border-radius: 999px;
+  border: 1px solid rgba(245,166,35,0.6); background: rgba(0,0,0,0.55);
+  color: #F4E4C1; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 15px;
+  cursor: pointer;
+}
 .splash-fade-out {
   animation: splashFadeOut 0.5s ease-in forwards;
 }
@@ -4740,7 +4747,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <!-- ══════════════ INTRO VIDEO OVERLAY ══════════════ -->
 <div id="intro-video-overlay" class="video-overlay" hidden>
-  <video id="intro-video" playsinline preload="auto" src="intro.mp4"></video>
+  <video id="intro-video" playsinline preload="metadata" poster="splash-bg.jpg" src="intro.mp4"></video>
+  <button id="intro-skip" type="button">Přeskočit ›</button>
 </div>
 
 <canvas id="stars-canvas"></canvas>
@@ -8334,9 +8342,12 @@ if ('serviceWorker' in navigator) {
       });
     }).catch(()=>{});
 
-    // Reload po převzetí kontroly novým SW
+    // Reload po převzetí kontroly novým SW — jen při update, ne při první
+    // instalaci (stránka už běží; reload uprostřed intra působil zaseknutí)
+    const hadController = !!navigator.serviceWorker.controller;
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
       if (refreshing) return;
       refreshing = true;
       window.location.reload();
@@ -11754,32 +11765,64 @@ setTimeout(() => {
     }, 500);
   }
 
+  var skipBtn = document.getElementById('intro-skip');
+  var introSeen = false;
+  try { introSeen = localStorage.getItem('babylon_intro_seen') === '1'; } catch(_){}
+  var finished = false;
+  var stallTimer = null;
+
+  function clearStallTimer(){
+    if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
+  }
+  // Když video do 6 s nenaběhne (pomalá síť, visící play()), intro
+  // ukončíme místo černé obrazovky bez konce.
+  function armStallTimer(){
+    clearStallTimer();
+    stallTimer = setTimeout(function(){
+      console.warn('[Intro] Video nenaběhlo do 6 s, přeskakuji intro.');
+      finishIntro();
+    }, 6000);
+  }
+  function finishIntro(){
+    if (finished) return;
+    finished = true;
+    clearStallTimer();
+    try { localStorage.setItem('babylon_intro_seen', '1'); } catch(_){}
+    try { video.pause(); } catch(_){}
+    hideOverlay(videoOverlay);
+  }
+
   enterBtn.addEventListener('click', function(){
     // 1) Schovej splash
     hideOverlay(splash);
 
-    // 2) Zobraz video overlay a přehraj
+    // 2) Intro jen poprvé — při dalších spuštěních rovnou do aplikace
+    if (introSeen) return;
+
+    // 3) Zobraz video overlay a přehraj
     videoOverlay.hidden = false;
+    armStallTimer();
     var p = video.play();
     if (p && typeof p.catch === 'function') {
       p.catch(function(err){
         console.warn('[Intro] Video se nepodařilo přehrát:', err);
-        hideOverlay(videoOverlay);
+        finishIntro();
       });
     }
   }, { once: true });
 
-  video.addEventListener('ended', function(){ hideOverlay(videoOverlay); });
+  video.addEventListener('playing', clearStallTimer);
+  video.addEventListener('waiting', armStallTimer);
+  video.addEventListener('stalled', armStallTimer);
+  video.addEventListener('ended', finishIntro);
   video.addEventListener('error', function(){
     console.warn('[Intro] Chyba při načítání videa, skrývám overlay.');
-    hideOverlay(videoOverlay);
+    finishIntro();
   });
 
-  // ═══ SKIP: tap/klik kdekoli na video overlay přeskočí intro ═══
-  videoOverlay.addEventListener('click', function(){
-    try { video.pause(); } catch(_){}
-    hideOverlay(videoOverlay);
-  }, { once: true });
+  // ═══ SKIP: viditelné tlačítko i tap/klik kdekoli na overlay ═══
+  if (skipBtn) skipBtn.addEventListener('click', finishIntro);
+  videoOverlay.addEventListener('click', finishIntro);
 })();
 /* ═══════════════════════════════════════════════════════
    KONEC KROKU 14

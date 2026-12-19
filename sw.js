@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.34.0'; // design: tlačítka, písmo a nová grafika // ← SW dieta: precache jen shell (atomicky), těžké assety best-effort + runtime cache
+const VERSION = 'v2.34.1'; // design + oprava zaseknutí při prvním spuštění (warm-up mimo install, Range bypass)
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
@@ -23,7 +23,8 @@ const CORE_ASSETS = [
 // přerušení), instalace SW přesto uspěje. Doplní je runtime cache
 // při prvním použití.
 const WARMUP_ASSETS = [
-  './intro.mp4',               // 4 MB — hlavní důvod diety
+  // intro.mp4 sem NEpatří: stahovalo se dvakrát paralelně s přehráváním
+  // a blokovalo aktivaci SW (reload uprostřed intra při prvním spuštění).
   './mg0-bg.jpg',
   './bg-dawn.jpg', './bg-day.jpg', './bg-golden.jpg',
   './assets/bg-babylon.svg', './assets/arkad.svg',
@@ -33,20 +34,11 @@ const WARMUP_ASSETS = [
 // ═══ INSTALL ═══
 self.addEventListener('install', e => {
   console.log(`[SW] Install ${VERSION}`);
+  // Jen shell atomicky. Warm-up těžkých assetů běží až po aktivaci
+  // (mimo waitUntil), aby aktivace + clients.claim() nečekaly na
+  // stahování a nepřišly uprostřed intro videa.
   e.waitUntil(
-    caches.open(CACHE).then(c =>
-      // 1) Shell atomicky — musí uspět celý
-      c.addAll(CORE_ASSETS).then(() =>
-        // 2) Warm-up best-effort — selhání jednotlivostí nevadí
-        Promise.allSettled(
-          WARMUP_ASSETS.map(url =>
-            c.add(url).catch(err =>
-              console.warn(`[SW] Warm-up přeskočen: ${url}`, err)
-            )
-          )
-        )
-      )
-    )
+    caches.open(CACHE).then(c => c.addAll(CORE_ASSETS))
   );
   self.skipWaiting(); // Okamžitě aktivuj novou verzi
 });
@@ -64,6 +56,18 @@ self.addEventListener('activate', e => {
       )
     ).then(() => self.clients.claim())
      .then(() => {
+       // Warm-up best-effort na pozadí — neblokuje aktivaci ani stránku
+       caches.open(CACHE).then(c =>
+         Promise.allSettled(
+           WARMUP_ASSETS.map(url =>
+             c.add(url).catch(err =>
+               console.warn(`[SW] Warm-up přeskočen: ${url}`, err)
+             )
+           )
+         )
+       );
+     })
+     .then(() => {
        // Pošli zprávu všem klientům že je nová verze
        self.clients.matchAll().then(clients => {
          clients.forEach(client => {
@@ -77,6 +81,11 @@ self.addEventListener('activate', e => {
 // ═══ FETCH ═══
 self.addEventListener('fetch', e => {
   const url = e.request.url;
+
+  // Range requesty (video/audio) necháváme prohlížeči — cache-first
+  // vracela celou 200 odpověď místo 206, na čemž Safari/iOS zasekává
+  // přehrávání.
+  if (e.request.headers.has('range')) return;
 
   // Nepresekáváme Google API volání
   if (url.includes('googleapis.com') ||
