@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.38.0'; // mini hry: jednotný rám a tlačítka (CSS vrstva)
+const VERSION = 'v2.39.0'; // mini hry: Arkád průvodce + ilustrované ikony
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
@@ -29,7 +29,9 @@ const WARMUP_ASSETS = [
   './bg-dawn.jpg', './bg-day.jpg', './bg-golden.jpg',
   './assets/bg-babylon.svg', './assets/arkad.svg',
   './assets/chest-spend.svg', './assets/jar-save.svg', './assets/chest-give.svg',
-  './assets/pyramida.svg'
+  './assets/pyramida.svg',
+  './assets/mg/arkad-expressions.svg', './assets/mg/coin.svg'
+  // ikony her (assets/mg/icons-*.svg) se načítají líně a drží je runtime cache
 ];
 
 // ═══ INSTALL ═══
