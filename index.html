@@ -5180,6 +5180,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .reader-mudrc{height:auto;aspect-ratio:16/10;margin:0 0 16px;
   border-color:rgba(139,94,60,.45);box-shadow:0 6px 18px rgba(74,44,8,.35)}
 
+
+/* OPRAVA 2026-12: profilové tlačítko ukotvené vedle spodní
+   navigace do vyhrazeného pruhu — nepřekrývá obsah obrazovek.
+   Navigace se o pruh zúží, dropdown se otevírá nahoru. */
+#bottom-nav{right:64px}
+#profile-menu{top:auto;left:auto;right:9px;bottom:calc(7px + env(safe-area-inset-bottom));z-index:95}
+#profile-menu-btn{width:46px;height:46px}
+.profile-menu-dropdown{top:auto;bottom:54px;left:auto;right:0}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
