@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.33.1'; // ← oprava zaseknutí při prvním spuštění (warm-up mimo install, Range bypass)
+const VERSION = 'v2.34.1'; // design + oprava zaseknutí při prvním spuštění (warm-up mimo install, Range bypass)
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
@@ -26,7 +26,9 @@ const WARMUP_ASSETS = [
   // intro.mp4 sem NEpatří: stahovalo se dvakrát paralelně s přehráváním
   // a blokovalo aktivaci SW (reload uprostřed intra při prvním spuštění).
   './mg0-bg.jpg',
-  './bg-dawn.jpg', './bg-day.jpg', './bg-golden.jpg'
+  './bg-dawn.jpg', './bg-day.jpg', './bg-golden.jpg',
+  './assets/bg-babylon.svg', './assets/arkad.svg',
+  './assets/chest-spend.svg', './assets/jar-save.svg', './assets/chest-give.svg'
 ];
 
 // ═══ INSTALL ═══

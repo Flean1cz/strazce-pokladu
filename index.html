@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <meta name="theme-color" content="#0d0700"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -4657,6 +4657,72 @@ svg.jar{width:52px;height:72px;}
 .rank-ico svg{ filter:drop-shadow(0 0 4px rgba(255,215,0,.6)); }
 .pillar-icon .bab-icon{ color:#E0B84E; width:44px; height:44px; }
 .bab-icon.relief svg{ filter:drop-shadow(0 1px 0 rgba(255,240,200,.25)) drop-shadow(0 -1px 2px rgba(0,0,0,.4)); }
+
+/* ═══ DESIGN 2026-12: Tlačítka, písmo a grafika ═══
+   Čistě vizuální vrstva nad stávajícím CSS. Logika, data ani
+   ukládání se nemění. Tři druhy tlačítek, Nunito pro tělo,
+   Cinzel jen pro velké nadpisy, jednotné karty. */
+:root{
+  --bg-0:#1a0e04;--bg-1:#2a1a08;--surface:rgba(61,26,0,.55);
+  --sand-75:rgba(245,230,195,.75);--gold-hi:#FFE066;--gold-deep:#C8860A;
+  --ink-dark:#3d1a00;--focus:#80D4E8;
+  --r-card:18px;--r-btn:16px;--r-pill:999px;
+  --shadow-card:0 6px 18px rgba(0,0,0,.35);
+  --shadow-btn:0 4px 0 var(--gold-deep);
+  --font-display:'Cinzel',serif;--font-body:'Nunito',sans-serif;
+  --fs-title:30px;--fs-h:18px;--fs-body:17px;--fs-small:13px;
+  --tap:52px;--tap-lg:56px;
+}
+body{font-family:var(--font-body);font-size:var(--fs-body);line-height:1.5;color:var(--sand)}
+button{font-family:var(--font-body)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* Pozadí: ilustrace nahoře, klidná tmavá plocha pod obsahem */
+.screen{background:linear-gradient(180deg,rgba(26,14,4,.18) 0,rgba(26,14,4,.82) 34%,var(--bg-0) 52%),url('assets/bg-babylon.svg') center top/100% auto no-repeat,var(--bg-0)}
+.splash-overlay{background-image:url('assets/bg-babylon.svg')}
+/* 1) Primární tlačítko — zlatá cihla */
+.btn-primary,.splash-button,.mg0-btn-primary,.modal-btn.confirm,.deposit-btn,.name-submit-btn,.connect-btn{
+  min-height:var(--tap-lg);padding:16px 24px;border-radius:var(--r-btn);border:none;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--ink-dark);
+  font-family:var(--font-body);font-size:18px;font-weight:800;letter-spacing:0;text-transform:none;
+  box-shadow:var(--shadow-btn);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn-primary:active,.splash-button:active,.mg0-btn-primary:active,.modal-btn.confirm:active,.deposit-btn:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 var(--gold-deep)}
+/* 2) Sekundární tlačítko — pergamenová destička */
+.btn-secondary,.mg0-btn-ghost,.admin-btn,.tab-btn,.sec-action-btn,.add-wish-btn,.admin-drive-btn,.drive-act-btn,.customize-btn,.split-step-btn,.task-day-btn{
+  min-height:var(--tap);padding:12px 20px;border-radius:var(--r-btn);
+  background:rgba(245,230,195,.12);border:2px solid rgba(245,166,35,.55);color:var(--sand);
+  font-family:var(--font-body);font-size:16px;font-weight:700;letter-spacing:0;cursor:pointer;
+  transition:transform .12s,background .12s}
+.btn-secondary:active,.mg0-btn-ghost:active,.admin-btn:active,.tab-btn:active{transform:scale(.97)}
+/* 3) Tiché textové tlačítko, dotyková plocha min. 48px */
+.btn-quiet,.back-btn,.skip-btn,.secret-close-btn,.report-reminder-close{
+  min-width:48px;min-height:48px;padding:12px;background:transparent;border:none;
+  color:#F5C86B;font-family:var(--font-body);font-size:16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+/* Navigace */
+.nav-btn{min-height:56px}.nav-icon{font-size:26px}
+.nav-label{font-family:var(--font-body);font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--sand-75)}
+.nav-btn.active .nav-label{color:var(--gold-hi)}
+/* Karty a řádky */
+.card,.admin-card,.summary-card,.jar-card,.pillar-card,.mg0-card,.story-card,.setup-card,.name-card{
+  border-radius:var(--r-card);box-shadow:var(--shadow-card)}
+.admin-card{padding:20px 16px}
+.summary-card{padding:16px 10px}
+.s-label{font-family:var(--font-body);font-size:12px;letter-spacing:.04em}
+.s-val{font-family:var(--font-body);font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.s-sub{font-size:13px}
+.admin-card-title{font-family:var(--font-body);font-size:15px;font-weight:800;letter-spacing:.02em;text-transform:none}
+.dash-row-l,.dash-row-v,.summary-row,.deposit-row,.interest-row,.admin-drive-row{min-height:52px;font-variant-numeric:tabular-nums}
+.jar-card{padding:16px 8px}
+.jar-art{display:block;width:84px;height:auto;margin:0 auto 4px;border-radius:14px}
+.jar-svg-wrap{width:40px;height:56px}svg.jar{width:40px;height:56px}
+.jar-label{font-family:var(--font-body);font-size:15px;font-weight:800;letter-spacing:.02em}
+.jar-sublabel{font-size:12px}
+.jar-amount{font-family:var(--font-body);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.arkad-avatar{width:64px;height:64px;overflow:hidden;border-radius:50%}
+.arkad-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
@@ -4787,7 +4853,7 @@ svg.jar{width:52px;height:72px;}
 <div class="pillars">
   <!-- ══════ KROK 6B – KARTA ARKÁDE (týdenní výzva) ══════ -->
   <div class="arkad-card hidden" id="arkad-card">
-    <div class="arkad-avatar" id="alg-avatar">👴</div>
+    <div class="arkad-avatar" id="alg-avatar"><img src="assets/arkad.svg" alt="Arkád, strážce pokladu" loading="lazy"></div>
     <div class="arkad-body">
       <div class="arkad-header">
         <span class="arkad-name">Arkád praví:</span>
@@ -4907,6 +4973,7 @@ svg.jar{width:52px;height:72px;}
   <div class="jars-title"><span class="bab-icon" style="display:inline-flex;vertical-align:-3px;margin-right:4px;"><svg viewBox="0 0 64 64" width="13" height="13" fill="none" aria-hidden="true" style="display:block"><path d="M14 26 L32 15 L50 26 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 26 L18 44 M27 26 L27 44 M37 26 L37 44 M46 26 L46 44" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13 44 L51 44 M11 48 L53 48" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>Tři nádoby bohatství</div>
   <div class="jars-grid">
     <div class="jar-card ted">
+      <img class="jar-art" src="assets/chest-spend.svg" alt="Truhla na útratu" loading="lazy">
       <div class="jar-svg-wrap">
         <svg class="jar" viewBox="0 0 60 80">
           <defs><clipPath id="c-ted"><rect x="7" y="11" width="46" height="58" rx="5"/></clipPath></defs>
@@ -4922,6 +4989,7 @@ svg.jar{width:52px;height:72px;}
       <div class="jar-amount" id="val-ted">0 Kč</div>
     </div>
     <div class="jar-card potom">
+      <img class="jar-art" src="assets/jar-save.svg" alt="Nádoba na spoření" loading="lazy">
       <div class="jar-svg-wrap">
         <svg class="jar" viewBox="0 0 60 80">
           <defs><clipPath id="c-potom"><rect x="7" y="11" width="46" height="58" rx="5"/></clipPath></defs>
@@ -4937,6 +5005,7 @@ svg.jar{width:52px;height:72px;}
       <div class="jar-amount" id="val-potom">0 Kč</div>
     </div>
     <div class="jar-card navzdy">
+      <img class="jar-art" src="assets/chest-give.svg" alt="Truhla pokladu" loading="lazy">
       <div class="jar-svg-wrap">
         <svg class="jar" viewBox="0 0 60 80">
           <defs><clipPath id="c-navzdy"><rect x="7" y="11" width="46" height="58" rx="5"/></clipPath></defs>
