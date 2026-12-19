@@ -4734,6 +4734,234 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .jar-amount{font-family:var(--font-body);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
 .arkad-avatar{width:64px;height:64px;overflow:hidden;border-radius:50%}
 .arkad-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+/* ═══ MINI HRY 2026-12: jednotný rám a tlačítka ═══
+   Čistě vizuální vrstva nad stávajícím CSS her 0–6 (návrh
+   strazce-pokladu-minihry-design.md, první PR). Logika, data
+   ani ukládání se nemění; žádná nová grafika. Komponenty jsou
+   přemapované na tokeny DESIGN 2026-12 (PR #3): zlatá cihla
+   56 px, pergamenová destička, karta radius 18 px, Nunito,
+   Cinzel jen nadpis, jedna akcentní barva per hra. */
+:root{
+  --mg-accent:#FFD700;
+  --mg-success:#A8D97A;--mg-error:#E8836B;--mg-wisdom:#80D4E8;
+  --mg-card-bg:rgba(61,26,0,.55);
+  --mg-card-border:1px solid rgba(245,166,35,.30);
+  --mg-tile-min:72px;--mg-medallion:64px;
+}
+/* Akcent per hra podle vykreslené desky (bez zásahu do JS) */
+#screen-minigame:has(.mg1-board){--mg-accent:#80D4E8}
+#screen-minigame:has(.mg2-board){--mg-accent:#A8D97A}
+#screen-minigame:has(.mg3-board){--mg-accent:#D4822E}
+#screen-minigame:has(.mg4-board){--mg-accent:#E8943A}
+#screen-minigame:has(.mg5-board){--mg-accent:#C39BD3}
+#screen-minigame:has(.mg6-board){--mg-accent:#80D4E8}
+
+/* Rám: společné pozadí PR #3, žádná černá/modrá plocha */
+#minigame-canvas-wrap{background:transparent}
+#screen-minigame .mg2-stage{
+  background:linear-gradient(180deg,rgba(42,26,8,.35),rgba(26,14,4,.85));
+  border-radius:var(--r-card);border:var(--mg-card-border)}
+#screen-minigame .mg2-celestial{opacity:.55}
+#minigame-title{font-family:var(--font-display);font-size:22px}
+#screen-minigame .back-btn{min-width:48px;min-height:48px}
+
+/* Písmo: Nunito všude, Cinzel jen nadpisy her a výsledků */
+#screen-minigame *{font-family:var(--font-body)}
+#screen-minigame .mg0-card-title,#screen-minigame .mg3-scene-name,
+#screen-minigame .mg4-room-name,#screen-minigame .mg5-month-name,
+#screen-minigame .mg6-market-name,#screen-minigame .mg4-result-title,
+#screen-minigame .mg5-result-title,#screen-minigame .mg6-result-title,
+#screen-minigame .mg5-empty-title{font-family:var(--font-display);font-size:22px;line-height:1.25}
+#screen-minigame .mg2-question,#screen-minigame .mg3-prompt,
+#screen-minigame .mg4-intro-text,#screen-minigame .mg6-intro-text,
+#screen-minigame .mg3-scene-text,#screen-minigame .mg5-sit-text{
+  font-size:17px;line-height:1.5;font-weight:700;color:var(--sand)}
+#screen-minigame .mg1-progress,#screen-minigame .mg3-progress,
+#screen-minigame .mg4-progress,#screen-minigame .mg5-progress,
+#screen-minigame .mg6-progress,#screen-minigame .mg5-sit-progress{
+  font-size:14px;font-weight:700;letter-spacing:.02em;text-transform:none;
+  color:var(--sand-75);opacity:1}
+#screen-minigame .mg1-scorebar,#screen-minigame .mg3-scorebar,
+#screen-minigame .mg2-month-counter,#screen-minigame .mg4-budget,
+#screen-minigame .mg0-score,#screen-minigame .mg4-result-score,
+#screen-minigame .mg5-result-score,#screen-minigame .mg6-result-score{
+  font-variant-numeric:tabular-nums}
+#screen-minigame .mg1-scorebar,#screen-minigame .mg3-scorebar{
+  font-size:16px;font-weight:800;letter-spacing:0;opacity:1}
+#screen-minigame .mg2-month-counter{
+  font-size:15px;font-weight:800;letter-spacing:.02em;border-radius:var(--r-pill);
+  border-color:var(--mg-accent);padding:8px 18px}
+#screen-minigame .mg0-score,#screen-minigame .mg4-result-score,
+#screen-minigame .mg5-result-score,#screen-minigame .mg6-result-score{
+  font-size:32px;font-weight:800;color:var(--gold-hi)}
+
+/* Progress: jednotné pečeti kol v akcentu hry */
+#screen-minigame .mg2-progress-dot{
+  width:28px;height:28px;border:2px solid rgba(245,166,35,.5);background:transparent}
+#screen-minigame .mg2-progress-dot.is-active{border-color:var(--mg-accent);background:rgba(245,230,195,.18)}
+#screen-minigame .mg2-progress-dot.is-done{
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));border-color:var(--gold-deep)}
+
+/* Karty her */
+#screen-minigame .mg0-card,#screen-minigame .mg1-item-card,
+#screen-minigame .mg3-scene,#screen-minigame .mg3-kovar,
+#screen-minigame .mg4-budget,#screen-minigame .mg5-chest,
+#screen-minigame .mg5-situation,#screen-minigame .mg5-refill,
+#screen-minigame .mg6-wallet,#screen-minigame .mg4-result,
+#screen-minigame .mg5-result,#screen-minigame .mg6-result{
+  background:var(--mg-card-bg);border:var(--mg-card-border);
+  border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:16px 20px}
+#screen-minigame .mg5-chest,#screen-minigame .mg6-wallet{padding:14px 8px}
+
+/* Primární tlačítka — zlatá cihla 56 px */
+.minigame-play-btn,#screen-minigame .mg2-btn-month,
+#screen-minigame .mg3-next-btn,#screen-minigame .mg4-finish-btn,
+#screen-minigame .mg4-next-btn,#screen-minigame .mg5-refill-btn,
+#screen-minigame .mg5-next-btn,#screen-minigame .mg6-finish-btn,
+#screen-minigame .mg6-next-btn{
+  min-height:var(--tap-lg);padding:16px 24px;border-radius:var(--r-btn);border:none;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--ink-dark);
+  font-family:var(--font-body);font-size:18px;font-weight:800;letter-spacing:0;
+  text-transform:none;box-shadow:var(--shadow-btn);cursor:pointer;
+  transition:transform .12s,box-shadow .12s}
+.minigame-play-btn:active,#screen-minigame .mg2-btn-month:active,
+#screen-minigame .mg3-next-btn:active,#screen-minigame .mg4-finish-btn:active,
+#screen-minigame .mg4-next-btn:active,#screen-minigame .mg5-refill-btn:active,
+#screen-minigame .mg5-next-btn:active,#screen-minigame .mg6-finish-btn:active,
+#screen-minigame .mg6-next-btn:active{
+  transform:translateY(3px) scale(.99);box-shadow:0 1px 0 var(--gold-deep)}
+#screen-minigame .mg2-btn-fast{
+  min-height:var(--tap);padding:12px 20px;border-radius:var(--r-btn);
+  background:rgba(245,230,195,.12);border:2px solid rgba(245,166,35,.55);
+  color:var(--sand);font-size:16px;font-weight:700;cursor:pointer}
+
+/* Volby a dlaždice — pergamenová destička min. 72 px */
+#screen-minigame .mg1-zone,#screen-minigame .mg2-choice,
+#screen-minigame .mg2-path,#screen-minigame .mg3-choice-btn,
+#screen-minigame .mg4-item,#screen-minigame .mg5-choice-btn,
+#screen-minigame .mg6-item{
+  min-height:var(--mg-tile-min);border-radius:var(--r-btn);
+  background:rgba(245,230,195,.12);border:2px solid rgba(245,166,35,.55);
+  color:var(--sand);font-size:16px;font-weight:700;letter-spacing:0;
+  cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
+#screen-minigame .mg1-zone:active,#screen-minigame .mg2-choice:active,
+#screen-minigame .mg2-path:active,#screen-minigame .mg3-choice-btn:active,
+#screen-minigame .mg4-item:active,#screen-minigame .mg5-choice-btn:active,
+#screen-minigame .mg6-item:active{transform:scale(.97)}
+/* Zóny mg1 odlišit akcentem a vzorem, ne zelená vs. oranžová */
+#screen-minigame .mg1-zone-need{border-color:var(--mg-accent)}
+#screen-minigame .mg1-zone-want{border-style:dashed;border-color:rgba(245,166,35,.55)}
+/* Vybraný stav: plné zlato, text tmavý */
+#screen-minigame .mg3-choice-btn.is-selected,
+#screen-minigame .mg5-choice-btn.is-selected,
+#screen-minigame .mg4-item.is-selected,
+#screen-minigame .mg6-item.is-selected{
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+  color:var(--ink-dark);border-color:var(--gold-deep);box-shadow:var(--shadow-btn)}
+#screen-minigame .mg4-item.is-selected .mg4-item-price{color:var(--ink-dark)}
+#screen-minigame .mg3-choice-btn.is-faded,
+#screen-minigame .mg5-choice-btn.is-faded{opacity:.45}
+
+/* Medailony pro emoji ikony — jednotný pergamenový kruh */
+#screen-minigame .mg1-item-icon,#screen-minigame .mg4-item-icon,
+#screen-minigame .mg6-item-icon,#screen-minigame .mg5-chest-icon,
+#screen-minigame .mg6-wallet-icon,#screen-minigame .mg1-zone-emoji,
+#screen-minigame .mg3-choice-emoji,#screen-minigame .mg5-choice-emoji,
+#screen-minigame .mg2-choice-icon,#screen-minigame .mg2-path-icon,
+#screen-minigame .mg5-sit-icon,#screen-minigame .mg0-card-icon{
+  width:var(--mg-medallion);height:var(--mg-medallion);border-radius:50%;
+  display:grid;place-items:center;margin:0 auto 8px;font-size:32px;line-height:1;
+  background:radial-gradient(circle at 35% 30%,#f5e6c3,#d9b878);
+  border:2px solid rgba(200,134,10,.65);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+#screen-minigame .mg3-scene-portrait,#screen-minigame .mg3-kovar-avatar{
+  background:radial-gradient(circle at 35% 30%,#f5e6c3,#d9b878);
+  border:2px solid rgba(200,134,10,.65);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+#screen-minigame .mg3-kovar-avatar{width:52px;height:52px;font-size:26px}
+#screen-minigame .mg4-result-icon,#screen-minigame .mg5-result-icon,
+#screen-minigame .mg6-result-icon,#screen-minigame .mg5-empty-icon{
+  width:72px;height:72px;border-radius:50%;display:grid;place-items:center;
+  margin:0 auto 10px;font-size:38px;line-height:1;
+  background:radial-gradient(circle at 35% 30%,#f5e6c3,#d9b878);
+  border:2px solid rgba(200,134,10,.65);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+
+/* Popisky dlaždic a čísla */
+#screen-minigame .mg1-item-label,#screen-minigame .mg4-item-name,
+#screen-minigame .mg6-item-name,#screen-minigame .mg5-chest-name,
+#screen-minigame .mg6-wallet-name,#screen-minigame .mg3-choice-label,
+#screen-minigame .mg5-choice-label,#screen-minigame .mg2-path-name,
+#screen-minigame .mg2-choice-text{font-size:16px;font-weight:700;line-height:1.35}
+#screen-minigame .mg4-item-price,#screen-minigame .mg6-item-cost,
+#screen-minigame .mg6-item-gain,#screen-minigame .mg5-chest-value,
+#screen-minigame .mg6-wallet-value,#screen-minigame .mg4-budget-value,
+#screen-minigame .mg5-sit-price,#screen-minigame .mg5-refill-amount{
+  font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+#screen-minigame .mg2-choice-hint,#screen-minigame .mg2-path-detail,
+#screen-minigame .mg3-choice-attr,#screen-minigame .mg5-chest-unit,
+#screen-minigame .mg6-hint,#screen-minigame .mg4-warning{
+  font-size:13px;line-height:1.4;color:var(--sand-75)}
+
+/* Stavové barvy z jedné palety, žádná cizí modrá/šedá */
+#screen-minigame .mg1-feedback-correct,#screen-minigame .mg3-feedback,
+#screen-minigame .mg5-feedback{
+  border-radius:var(--r-card);font-size:16px;line-height:1.5}
+#screen-minigame .mg1-feedback-correct .mg1-feedback-verdict,
+#screen-minigame .mg5-fb-result.is-ok,#screen-minigame .mg6-result-coins .is-up,
+#screen-minigame .mg4-criterion.is-ok .mg4-criterion-icon,
+#screen-minigame .mg5-result-row.is-ok .mg5-result-row-icon,
+#screen-minigame .mg6-criterion.is-ok .mg6-criterion-icon{color:var(--mg-success)}
+#screen-minigame .mg1-feedback-wrong .mg1-feedback-verdict,
+#screen-minigame .mg5-fb-result.is-bad,#screen-minigame .mg6-result-coins .is-down,
+#screen-minigame .mg4-budget.is-over .mg4-budget-value,
+#screen-minigame .mg5-chest.is-empty .mg5-chest-value,
+#screen-minigame .mg4-criterion.is-fail .mg4-criterion-icon,
+#screen-minigame .mg5-result-row.is-fail .mg5-result-row-icon,
+#screen-minigame .mg6-criterion.is-fail .mg6-criterion-icon{color:var(--mg-error)}
+#screen-minigame .mg2-choice.is-correct{border-color:var(--mg-success)}
+#screen-minigame .mg2-choice.is-near{border-color:var(--mg-accent)}
+#screen-minigame .mg2-choice.is-far{border-color:var(--mg-error)}
+#screen-minigame .mg6-wallet.is-wisdom{border-color:rgba(128,212,232,.55)}
+#screen-minigame .mg6-wallet.is-wisdom .mg6-wallet-value,
+#screen-minigame .mg6-cost-wisdom,#screen-minigame .mg6-gain-wisdom{color:var(--mg-wisdom)}
+#screen-minigame .mg6-item-badge{
+  background:rgba(245,230,195,.16);color:var(--sand);border-radius:var(--r-pill);
+  font-size:12px;font-weight:800;padding:3px 10px}
+#screen-minigame .mg4-criterion,#screen-minigame .mg6-criterion,
+#screen-minigame .mg5-result-row{font-size:15px;min-height:44px}
+#screen-minigame .mg4-criterion-pts,#screen-minigame .mg6-criterion-pts,
+#screen-minigame .mg5-result-row-pts{
+  font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* Slider mg5: zlatá dráha, velký úchyt */
+#screen-minigame .mg5-refill-slider{
+  height:10px;border-radius:var(--r-pill);background:rgba(245,166,35,.25)}
+#screen-minigame .mg5-refill-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+  border:2px solid var(--gold-deep);box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer}
+#screen-minigame .mg5-refill-slider::-moz-range-thumb{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+  border:2px solid var(--gold-deep);box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer}
+#screen-minigame .mg5-refill-label{font-size:15px;font-weight:700}
+
+/* Vstupní sekce hry v kartě tajemství — čitelná velikost */
+.minigame-section{margin-top:14px;padding-top:14px}
+.minigame-label{font-family:var(--font-body);font-size:13px;font-weight:800;
+  letter-spacing:.06em;color:var(--sand-75);margin-bottom:6px}
+.minigame-name{font-family:var(--font-body);font-size:17px;font-weight:800;
+  color:var(--gold-hi);margin-bottom:4px}
+.minigame-name .minigame-icon-svg{width:26px;height:26px;vertical-align:-6px}
+.minigame-short{font-size:14px;font-style:normal;opacity:1;color:var(--sand-75);
+  line-height:1.45;margin-bottom:12px}
+.minigame-coming{font-family:var(--font-body);font-size:14px;font-style:normal;color:var(--sand-75)}
+.minigame-cta{gap:12px;margin-top:8px}
+.minigame-play-btn{min-height:52px;padding:14px 28px}
+.minigame-score{font-family:var(--font-body);font-size:14px;font-weight:800;
+  color:var(--gold-hi);background:rgba(245,230,195,.12);
+  border:1px solid rgba(245,166,35,.45);border-radius:var(--r-pill);
+  padding:8px 14px;font-variant-numeric:tabular-nums}
+.minigame-daily-note{font-size:13px;font-style:normal;color:var(--sand-75);margin-top:10px}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
