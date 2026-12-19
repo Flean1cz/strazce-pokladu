@@ -5192,6 +5192,38 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* OPRAVA 2026-12: texty a kontrast (průchod aplikací).
+   Čitelné barvy v paletě PR #3, bez zásahu do logiky/dat. */
+/* Podtitulky karet, Úkoly, výsledky her */
+.story-tagline{font-size:13px;color:var(--sand);opacity:.92}
+.jar-sublabel{font-size:11px;opacity:.9}
+.secrets-intro{font-size:14px;opacity:.95}
+.secret-num{font-size:11px;color:var(--gold-hi,#FFD700)}
+.secret-text{font-size:12.5px;opacity:.95}
+.task-tmpl-empty{font-size:15px;opacity:.95;padding:20px 0}
+.task-tmpl-days{font-size:12px;opacity:.95}
+.task-grid-daynum{opacity:.9}
+.task-grid-off{color:rgba(245,230,195,.55)}
+.audio-note{font-size:11px;color:#5b3a17}
+.tts-status{font-size:13px;color:#4a2c08}
+[class*="-result"]{color:var(--sand)}
+.mg6-result-coins .mg6-arrow{opacity:.95}
+/* Zamčená tajemství: nadpis a popisek nejsou schované za zámkem,
+   zámek je jen spodní pruh karty, hint čitelný */
+.secret-name{min-height:2.6em;font-size:12.5px}
+.secret-lock{inset:auto 0 0 0;height:42%;font-size:24px;gap:2px;
+  background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.78));
+  border-radius:0 0 15px 15px}
+.secret-lock-hint{font-size:12px;color:#F5E6C8;font-family:var(--font-body);
+  font-weight:800;letter-spacing:.02em}
+/* Úvod: podtitulek nad budovou čitelný, placeholder jména kontrastní */
+.splash-title-wrap{margin-top:4vh}
+.splash-subtitle{opacity:1;color:#FFE9A8;font-weight:700;
+  text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)}
+#name-input::placeholder{color:rgba(245,230,195,.75)}
+/* Popisek hlasu u audia se neořezává: select na celý řádek */
+.tts-voice{flex:1 1 100%;min-width:0}
 </style>
 </head>
 <body>
@@ -6137,7 +6169,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <div class="ceremony-seal" id="cer-seal">🧭</div>
       <div class="ceremony-from" id="cer-from">Z poutníka...</div>
       <div class="ceremony-arrow">⌄</div>
-      <div class="ceremony-to" id="cer-to">...na Učedníka</div>
+      <div class="ceremony-to" id="cer-to">...na učedníka</div>
       <div class="ceremony-quote" id="cer-quote">Od tohoto dne jsi Učedník. Babylon tě zná.</div>
     </div>
     <button class="ceremony-accept" id="cer-accept">✦ Přijímám titul ✦</button>
@@ -7861,7 +7893,7 @@ function _ttsWrapSentences(root){
         pos += segs[segI].text.length-segOff; segI++; segOff=0;
       }
     };
-    bounds.forEach(([a,b])=>{
+    bounds.forEach(([a,b],bi)=>{
       const span=document.createElement('span');
       span.className='tts-sentence';
       let cur=a;
@@ -7877,6 +7909,7 @@ function _ttsWrapSentences(root){
         if(segOff>=seg.text.length){ segI++; segOff=0; }
       }
       frag.appendChild(span);
+      if(bi < bounds.length-1) frag.appendChild(document.createTextNode(' '));
       out.push({text:full.slice(a,b).trim(), el:span});
     });
     p.textContent=''; p.appendChild(frag);
@@ -10000,8 +10033,10 @@ function showCeremony(newRankIdx) {
 
   document.getElementById('cer-seal').innerHTML =
     '<span class="bab-icon">' + ikona(RANK_ICON[newRankIdx], {size:56}) + '</span>';
-  document.getElementById('cer-from').textContent  = 'Z ' + prev.name.toLowerCase() + '...';
-  document.getElementById('cer-to').textContent    = '...na ' + next.name;
+  const RANK_FROM = ['poutníka','učedníka','písaře','kupce','sadaře','strážce keře','babylonského měšťana','pána pokladnice','učitele mladších','strážce pokladu'];
+  const RANK_TO   = ['poutníka','učedníka','písaře','kupce','sadaře','strážce keře','babylonského měšťana','pána pokladnice','učitele mladších','strážce pokladu'];
+  document.getElementById('cer-from').textContent  = 'Z ' + (RANK_FROM[prevIdx] || prev.name.toLowerCase()) + '...';
+  document.getElementById('cer-to').textContent    = '...na ' + (RANK_TO[newRankIdx] || next.name.toLowerCase());
   document.getElementById('cer-quote').textContent =
     'Od tohoto dne jsi ' + next.name + '. Babylon tě zná.';
 

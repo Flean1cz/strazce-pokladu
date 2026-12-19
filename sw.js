@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.42.0'; // Oprava Arkádova avataru a profilového tlačítka
+const VERSION = 'v2.43.0'; // Oprava textů a kontrastu
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
