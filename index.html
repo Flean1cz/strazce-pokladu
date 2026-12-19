@@ -5198,7 +5198,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
           </select>
           <select class="tts-select tts-voice" id="tts-voice" aria-label="Český hlas"></select>
         </div>
-        <div class="tts-status" id="tts-status">Čtení nahlas v češtině hlasem tohoto zařízení.</div>
+        <div class="tts-status" id="tts-status">Čte vypravěč Alex. Když se nahrávka nenačte, přečte ji hlas zařízení.</div>
       </div>
       <div class="scroll-story-num" id="reader-num">Tajemství 1</div>
       <div class="scroll-story-title" id="reader-title">Název příběhu</div>
@@ -7237,6 +7237,23 @@ let _ttsSentences = [];      // [{text, el}] včetně názvu jako první položk
 let _ttsIdx = 0;
 let _ttsState = 'idle';      // idle | playing | paused
 let _ttsVoices = [];
+let _mp3 = null;             // Audio element s namluvenou povídkou (ElevenLabs)
+let _mp3Failed = false;      // true = MP3 se nenačetla, jede Web Speech záloha
+function _mp3Stop(){
+  if(_mp3){ try{ _mp3.pause(); }catch(e){} _mp3.removeAttribute('src'); _mp3=null; }
+}
+function _fmtTime(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+/* Nahrávky jsou v repu jako base64 text (audio/story-N.b64.txt), protože
+   GitHub connector neumí binární soubory. Načítají se líně až při přehrání
+   a service worker je pak drží v runtime cache pro offline. */
+async function _mp3Load(idx){
+  const r = await fetch('audio/story-'+(idx+1)+'.b64.txt');
+  if(!r.ok) throw new Error('audio '+r.status);
+  const b64 = (await r.text()).replace(/\s+/g,'');
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+}
 
 function _ttsEl(id){ return document.getElementById(id); }
 function _ttsStatus(msg){ const el=_ttsEl('tts-status'); if(el) el.textContent = msg; }
@@ -7260,9 +7277,7 @@ function _ttsRefreshVoices(){
   const prev = sel.value;
   sel.innerHTML='';
   if(!('speechSynthesis' in window)){
-    sel.innerHTML='<option value="">Čtení nahlas není podporováno</option>';
-    _ttsStatus('Tento prohlížeč čtení nahlas neumí. Povídku si může přečíst nahlas rodič. 🙂');
-    const b=_ttsEl('tts-play-btn'); if(b) b.disabled=true;
+    sel.innerHTML='<option value="">Záložní hlas není podporován</option>';
     return;
   }
   if(!_ttsVoices.length){
@@ -7278,7 +7293,7 @@ function _ttsRefreshVoices(){
     sel.appendChild(o);
   });
   if(prev && _ttsVoices[Number(prev)]) sel.value=prev;
-  if(_ttsState==='idle') _ttsStatus('Čtení nahlas v češtině hlasem tohoto zařízení.');
+  if(_ttsState==='idle' && !_mp3Failed) _ttsStatus('Čte vypravěč Alex. Když se nahrávka nenačte, přečte ji hlas zařízení.');
 }
 
 /* Rozdělí odstavce na věty a obalí je do spanů (zachová <strong>/<em>),
@@ -7333,6 +7348,7 @@ function _ttsWrapSentences(root){
 }
 
 function prepareStorySpeech(story){
+  _mp3Stop(); _mp3Failed=false;
   _ttsIdx=0; _ttsState='idle'; _ttsSyncBtn();
   const root=_ttsEl('reader-text');
   let sentences=[];
@@ -7375,7 +7391,35 @@ function _ttsSpeakCurrent(){
   speechSynthesis.speak(u);
 }
 
-function toggleStorySpeech(){
+async function toggleStorySpeech(){
+  if(!_mp3Failed){
+    if(_ttsState==='playing' && _mp3){
+      _mp3.pause(); _ttsState='paused'; _ttsSyncBtn();
+      _ttsStatus('⏸️ Pozastaveno — pokračovat můžeš tlačítkem výše.');
+      return;
+    }
+    if(typeof audioOn!=='undefined' && audioOn && typeof stopAudio==='function') stopAudio();
+    try{
+      if(!_mp3){
+        _ttsStatus('⏳ Načítám nahrávku povídky…');
+        const url = await _mp3Load(currentStoryIdx);
+        _mp3 = new Audio(url);
+        const rate=_ttsEl('tts-rate'); _mp3.playbackRate = rate ? Number(rate.value)||1 : 1;
+        _mp3.ontimeupdate=()=>{ if(_ttsState==='playing')
+          _ttsStatus('🔊 Čte vypravěč Alex… '+_fmtTime(_mp3.currentTime)+' / '+_fmtTime(_mp3.duration)); };
+        _mp3.onended=()=>{ _ttsState='idle'; _mp3Stop(); _ttsSyncBtn();
+          _ttsStatus('✅ Povídka dočtená. Teď můžeš odemknout tajemství!'); };
+        _mp3.onerror=()=>{ _mp3Failed=true; _mp3Stop(); _ttsState='idle'; _ttsSyncBtn();
+          _ttsStatus('⚠️ Nahrávka se nenačetla, čtu hlasem zařízení.'); toggleStorySpeech(); };
+      }
+      await _mp3.play();
+      _ttsState='playing'; _ttsSyncBtn();
+      return;
+    }catch(e){
+      _mp3Failed=true; _mp3Stop(); _ttsState='idle'; _ttsSyncBtn();
+      _ttsStatus('⚠️ Nahrávka se nenačetla, čtu hlasem zařízení.');
+    }
+  }
   if(!('speechSynthesis' in window)){ _ttsRefreshVoices(); return; }
   if(_ttsState==='playing'){
     _ttsState='paused'; speechSynthesis.cancel(); _ttsSyncBtn();
@@ -7391,9 +7435,10 @@ function toggleStorySpeech(){
 }
 
 function stopStorySpeech(){
+  _mp3Stop();
   if('speechSynthesis' in window) speechSynthesis.cancel();
   _ttsState='idle'; _ttsIdx=0; _ttsClearHighlight(); _ttsSyncBtn();
-  if(_ttsSentences.length) _ttsStatus('Čtení nahlas v češtině hlasem tohoto zařízení.');
+  if(_ttsSentences.length) _ttsStatus('Čte vypravěč Alex. Když se nahrávka nenačte, přečte ji hlas zařízení.');
 }
 
 (function _ttsInit(){
@@ -7401,7 +7446,7 @@ function stopStorySpeech(){
   const rate=_ttsEl('tts-rate'), voice=_ttsEl('tts-voice');
   if(play) play.addEventListener('click', toggleStorySpeech);
   if(stop) stop.addEventListener('click', stopStorySpeech);
-  const restart=()=>{ if(_ttsState==='playing'){ speechSynthesis.cancel(); _ttsSpeakCurrent(); } };
+  const restart=()=>{ if(_mp3 && _ttsState==='playing'){ const r=_ttsEl('tts-rate'); _mp3.playbackRate=r?Number(r.value)||1:1; return; } if(_ttsState==='playing' && !_mp3){ speechSynthesis.cancel(); _ttsSpeakCurrent(); } };
   if(rate) rate.addEventListener('change', restart);
   if(voice) voice.addEventListener('change', restart);
   if('speechSynthesis' in window){
