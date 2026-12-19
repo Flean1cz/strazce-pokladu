@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.37.0'; // odlehčení repa: smazané mrtvé assety, pyramida jako soubor, audio relativní cestou
+const VERSION = 'v2.38.0'; // mini hry: jednotný rám a tlačítka (CSS vrstva)
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
