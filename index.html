@@ -4983,6 +4983,188 @@ button:disabled{opacity:.45;cursor:not-allowed}
   animation:mgCoinFall 1.9s ease-in forwards}
 @keyframes mgCoinFall{to{transform:translateY(108vh) rotate(340deg);opacity:.15}}
 
+
+/* ═══ POPUPY 2026-12: Arkád gratulace + jednotný rám ═══
+   Vyskakovací okna (tajemství, ceremonie povýšení, pečetě,
+   artefakty, dialog Arkáda, týdenní vyhodnocení, formuláře,
+   toast, konfety) sjednocená na tokeny PR #3/#7/#8: karta
+   radius 18 px, babylonské pozadí, Arkád ve 3 výrazech
+   (assets/mg/arkad-expressions.svg), řečová bublina, zlatá
+   cihla 56 px, Nunito, Cinzel jen nadpisy, medailony místo
+   emoji. Logika ani načasování oken se nemění. */
+.modal-overlay{padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));
+  background:rgba(13,7,0,.72)}
+.modal-box{border-radius:var(--r-card);border:1px solid rgba(245,166,35,.45);
+  background:linear-gradient(180deg,rgba(26,14,4,.22),rgba(26,14,4,.94) 190px),
+    url('assets/bg-babylon.svg') center top/100% auto no-repeat,
+    linear-gradient(180deg,var(--bg-1),var(--bg-0));
+  box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,215,0,.18);
+  padding:22px 20px;max-height:calc(100dvh - 24px);
+  animation:popupIn .38s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes popupIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+#modal-secret,#modal-seal,#modal-artifact,#modal-arkad{align-items:center}
+.modal-title{font-family:var(--font-display);font-size:22px;color:var(--gold-hi);margin-bottom:16px}
+.modal-inp{font-family:var(--font-body);font-size:17px;font-weight:700;color:var(--sand);
+  border-radius:var(--r-btn);padding:14px 16px;background:rgba(13,7,0,.55)}
+.modal-inp::placeholder{color:rgba(245,230,195,.4)}
+.modal-btn.cancel{min-height:var(--tap-lg);border-radius:var(--r-btn);
+  background:rgba(245,230,195,.12);border:2px solid rgba(245,166,35,.55);
+  color:var(--sand);font-family:var(--font-body);font-size:17px;font-weight:800;cursor:pointer}
+.modal-btn.cancel:active{transform:scale(.98)}
+
+/* Medailony místo emoji ikon */
+.secret-modal-ico,.seal-modal-ico,.ceremony-seal,.tree-name-ico{
+  width:88px;height:88px;margin:0 auto 14px;border-radius:50%;
+  display:grid;place-items:center;font-size:44px;line-height:1;color:#8a5a00;
+  background:radial-gradient(circle at 35% 30%,#f5e6c3,#d9b878);
+  border:2px solid rgba(200,134,10,.7);
+  box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 0 0 4px rgba(255,245,200,.35)}
+.secret-modal-ico .bab-icon,.seal-modal-ico .bab-icon,.ceremony-seal .bab-icon{color:#8a5a00}
+.secret-modal-ico svg,.seal-modal-ico svg{width:48px;height:48px}
+.ceremony-seal{width:96px;height:96px}
+.ceremony-seal svg{width:56px;height:56px}
+
+/* Arkád v popupu: avatar + řečová bublina (jako průvodce her) */
+.popup-arkad{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:0 0 16px}
+.popup-arkad-avatar,.arkad-dialog-avatar,.arkad-figure-avatar{
+  border-radius:50%;flex-shrink:0;border:2px solid rgba(200,134,10,.8);
+  box-shadow:0 4px 12px rgba(0,0,0,.4);
+  background-image:url('assets/mg/arkad-expressions.svg');
+  background-size:300% 100%;background-repeat:no-repeat;
+  animation:arkadFloat 4s ease-in-out infinite}
+.popup-arkad-avatar{width:64px;height:64px}
+.popup-arkad-avatar.is-think,.arkad-dialog-avatar.is-think{background-position:0% 50%}
+.popup-arkad-avatar.is-joy,.arkad-dialog-avatar.is-joy{background-position:50% 50%}
+.popup-arkad-avatar.is-support,.arkad-dialog-avatar.is-support{background-position:100% 50%}
+.popup-arkad-bubble{position:relative;flex:1;background:rgba(245,230,195,.14);
+  border:1px solid rgba(245,166,35,.45);border-radius:18px;border-top-left-radius:6px;
+  padding:12px 16px;font:700 16px/1.45 var(--font-body);color:var(--sand)}
+
+/* Tajemství / nový příběh */
+#modal-secret .modal-box{border-radius:var(--r-card);max-width:420px;
+  padding:24px 20px;text-align:center}
+.secret-modal-num{font-family:var(--font-body);font-size:13px;font-weight:800;
+  letter-spacing:.14em;color:var(--sand-75)}
+.secret-modal-title{font-family:var(--font-display);font-size:26px;line-height:1.25;
+  background:none;color:var(--gold-hi);-webkit-text-fill-color:var(--gold-hi);filter:none}
+.secret-modal-body{font-size:17px;line-height:1.55;color:var(--sand);opacity:1}
+.secret-modal-quote{background:linear-gradient(180deg,#f4e4c1,#e8cf9e);color:#4a2c08;
+  border:none;border-radius:var(--r-card);padding:16px 18px;font-size:17px;
+  font-weight:700;font-style:normal;line-height:1.5;text-align:center;
+  box-shadow:inset 0 0 24px rgba(139,94,60,.18)}
+.secret-modal-tree-note{font-family:var(--font-body);font-size:15px;font-weight:800;
+  color:#a8d97a;letter-spacing:0;opacity:1}
+.secret-close-btn{width:100%;min-height:var(--tap-lg);padding:16px 24px;
+  border-radius:var(--r-btn);border:none;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--ink-dark);
+  font-family:var(--font-body);font-size:18px;font-weight:800;letter-spacing:0;
+  box-shadow:var(--shadow-btn);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.secret-close-btn:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 var(--gold-deep)}
+
+/* Pečeť / artefakt detail */
+.seal-modal-box{max-width:380px;text-align:center;border-radius:var(--r-card);
+  background:linear-gradient(180deg,rgba(26,14,4,.22),rgba(26,14,4,.94) 190px),
+    url('assets/bg-babylon.svg') center top/100% auto no-repeat,
+    linear-gradient(180deg,var(--bg-1),var(--bg-0))!important;
+  border:1px solid rgba(245,166,35,.45)!important}
+.seal-modal-title{font-family:var(--font-display);font-size:24px;color:var(--gold-hi);letter-spacing:.02em}
+.seal-modal-body{font-family:var(--font-body);font-size:17px;line-height:1.55;
+  color:var(--sand);white-space:pre-line}
+.seal-modal-date{font-family:var(--font-body);font-size:14px;font-weight:800;
+  color:var(--gold-hi);opacity:1}
+.art-mod-origin{font-family:var(--font-body);font-style:normal;font-size:14px;
+  font-weight:800;color:var(--sand-75)}
+
+/* Ceremonie povýšení */
+.ceremony-overlay{background:radial-gradient(ellipse at center,rgba(42,26,8,.88),rgba(13,7,0,.96) 75%)}
+.ceremony-box{max-width:400px}
+.ceremony-heading{font-family:var(--font-display);font-size:16px;color:var(--gold-hi);
+  letter-spacing:.18em;opacity:1;margin-bottom:12px}
+.ceremony-arkad{width:88px;height:88px;margin:0 auto -30px;position:relative;z-index:3}
+.ceremony-scroll{border-radius:var(--r-card);padding:46px 22px 24px;margin-bottom:18px}
+.ceremony-from{font-family:var(--font-body);font-size:15px;font-weight:700;
+  color:#6e4a20;letter-spacing:0;opacity:1}
+.ceremony-to{font-family:var(--font-display);font-size:28px}
+.ceremony-quote{font-family:var(--font-body);font-style:normal;font-size:17px;
+  font-weight:700;line-height:1.55}
+.ceremony-skip-hint{font-family:var(--font-body);font-size:13px;color:var(--sand-75)}
+.ceremony-accept{width:100%;min-height:var(--tap-lg);padding:16px 24px;
+  border-radius:var(--r-btn);border:none;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--ink-dark);
+  font-family:var(--font-body);font-size:18px;font-weight:800;letter-spacing:0;
+  box-shadow:var(--shadow-btn);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.ceremony-accept:hover{transform:none;box-shadow:var(--shadow-btn)}
+.ceremony-accept:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 var(--gold-deep)}
+
+/* Dialog Arkáda (gratulace za příběh / výzvu / hodnost) */
+.arkad-dialog-box{max-width:400px;padding:0;overflow:hidden;border-radius:var(--r-card)}
+.arkad-dialog-portrait{
+  background:linear-gradient(180deg,rgba(26,14,4,.08),rgba(26,14,4,.6)),
+    url('assets/bg-babylon.svg') center 30%/cover no-repeat;
+  padding:22px 16px 16px;border-bottom:1px solid rgba(245,166,35,.35)}
+.arkad-dialog-avatar{width:104px;height:104px}
+.arkad-dialog-pname{font-family:var(--font-display);font-size:18px;color:var(--gold-hi);
+  letter-spacing:.08em;margin-top:8px;text-shadow:0 2px 8px rgba(0,0,0,.65)}
+.arkad-dialog-bubble{font-family:var(--font-body);font-style:normal;font-size:18px;
+  font-weight:700;line-height:1.55;color:var(--sand);letter-spacing:0;
+  padding:18px 20px 8px;min-height:0}
+.arkad-dialog-bubble strong{color:var(--gold-hi)}
+.arkad-dialog-choices{padding:8px 16px 4px;gap:10px}
+.arkad-choice-btn{min-height:52px;padding:12px 16px;border-radius:var(--r-btn);
+  background:rgba(245,230,195,.12);border:2px solid rgba(245,166,35,.55);
+  font-family:var(--font-body);font-size:16px;font-weight:800;color:var(--sand);
+  letter-spacing:0;transition:transform .12s,background .12s}
+.arkad-choice-btn:hover{background:rgba(245,166,35,.2);color:var(--sand)}
+.arkad-choice-btn:active{transform:scale(.98)}
+.arkad-dialog-close{display:block;width:calc(100% - 32px);margin:10px 16px 18px}
+
+/* Týdenní vyhodnocení, strom, přizpůsobení */
+.week-eval-row{font-family:var(--font-body);font-size:16px;font-weight:700;line-height:1.5;
+  color:var(--sand);background:rgba(245,230,195,.1);
+  border:1px solid rgba(245,166,35,.35);border-radius:var(--r-card);
+  padding:12px 16px;margin-bottom:10px;text-align:center}
+.tree-name-hint{font-family:var(--font-body);font-style:normal;font-size:16px;
+  color:var(--sand-75);opacity:1}
+.customize-title{font-family:var(--font-display);font-size:22px;color:var(--gold-hi)}
+.customize-tabs{border-radius:14px;padding:4px}
+.cu-tab{font-family:var(--font-body);font-size:15px;font-weight:800;
+  min-height:48px;border-radius:12px;letter-spacing:0}
+
+/* Arkád na Nádvoří + karta týdenní výzvy */
+.arkad-figure-avatar{width:56px;height:56px;background-position:50% 50%}
+.arkad-figure-name{font-family:var(--font-body);font-size:13px;font-weight:800;
+  color:var(--gold-hi);opacity:1;letter-spacing:.04em}
+.arkad-speech-hint{font-family:var(--font-body);font-style:normal;font-size:14px;
+  font-weight:700;color:var(--sand);opacity:1;background:rgba(245,230,195,.12);
+  border:1px solid rgba(245,166,35,.4);border-radius:16px;border-bottom-left-radius:6px;
+  padding:10px 14px}
+.arkad-card{border-radius:var(--r-card)}
+.arkad-header{font-family:var(--font-body)}
+.arkad-name{font-size:13px}
+.arkad-week{font-size:12px;opacity:.85}
+.arkad-bubble{font-family:var(--font-body);font-style:normal;font-size:16px;
+  font-weight:700;line-height:1.45}
+.alg-progress-text{font-family:var(--font-body);font-size:13px;font-weight:700}
+
+/* Toast: čitelný, zalomí dlouhé gratulace */
+#toast{bottom:calc(96px + env(safe-area-inset-bottom));
+  font-family:var(--font-body);font-size:16px;font-weight:800;line-height:1.4;
+  padding:14px 20px;border-radius:var(--r-card);
+  border:2px solid rgba(200,134,10,.7);
+  box-shadow:0 10px 28px rgba(0,0,0,.45);
+  white-space:normal;width:max-content;max-width:min(92vw,420px);z-index:1100}
+
+/* Konfety: padající mince + zlaté jiskry místo emoji */
+.confetti-coin{position:fixed;z-index:1200;pointer-events:none;
+  animation:confettiCoin 1.5s ease-in forwards}
+@keyframes confettiCoin{0%{opacity:0;transform:translateY(-10px) rotateY(0)}
+  15%{opacity:1}100%{opacity:0;transform:translateY(var(--fall,220px)) rotateY(720deg)}}
+.confetti-spark{position:fixed;z-index:1200;pointer-events:none;line-height:1;
+  color:var(--gold-hi);text-shadow:0 0 8px rgba(255,215,0,.85);
+  animation:confettiSpark 1.3s ease-out forwards}
+@keyframes confettiSpark{0%{opacity:0;transform:translateY(0) scale(.5) rotate(0)}
+  25%{opacity:1}100%{opacity:0;transform:translateY(var(--fall,160px)) scale(1.15) rotate(160deg)}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -5099,7 +5281,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <!-- ══════ KROK 12 – ARKÁD NA NÁDVOŘÍ ══════ -->
 <div class="arkad-nadvori" id="arkad-nadvori" title="Promluvit s Arkádem">
   <div class="arkad-figure">
-    <div class="arkad-figure-ico">👴</div>
+    <div class="arkad-figure-avatar" role="img" aria-label="Arkád"></div>
     <div class="arkad-figure-name">Arkád</div>
   </div>
   <div class="arkad-speech-hint" id="arkad-speech-hint">„…"</div>
@@ -5823,6 +6005,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div class="secret-modal-body" id="smo-body"></div>
     <div class="secret-modal-quote" id="smo-quote"></div>
     <div class="secret-modal-tree-note" id="smo-tree"></div>
+    <div class="popup-arkad"><div class="popup-arkad-avatar is-joy" role="img" aria-label="Arkád"></div><div class="popup-arkad-bubble">Krásně, strážče! Tohle tajemství už patří tobě. Nos je v sobě a tvůj strom poroste.</div></div>
     <button class="secret-close-btn" id="smo-close">Zavřít ✨</button>
   </div>
 </div>
@@ -5910,6 +6093,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="modal-overlay hidden" id="modal-week-eval">
   <div class="modal-box">
     <div class="modal-title">🏺 Týdenní vyhodnocení</div>
+    <div class="popup-arkad"><div class="popup-arkad-avatar is-joy" role="img" aria-label="Arkád"></div><div class="popup-arkad-bubble">Týden je za námi, strážče. Podívej, jak se ti dařilo.</div></div>
     <div id="week-eval-body" class="week-eval-body"></div>
     <div class="modal-btns">
       <button class="modal-btn confirm" id="week-eval-close-btn">Skvěle! ✨</button>
@@ -5922,6 +6106,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="ceremony-stars"></div>
   <div class="ceremony-box">
     <div class="ceremony-heading">Ceremonie povýšení</div>
+    <div class="popup-arkad-avatar is-joy ceremony-arkad" role="img" aria-label="Arkád"></div>
     <div class="ceremony-scroll">
       <div class="ceremony-seal" id="cer-seal">🧭</div>
       <div class="ceremony-from" id="cer-from">Z poutníka...</div>
@@ -5996,7 +6181,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="modal-overlay hidden" id="modal-arkad">
   <div class="modal-box arkad-dialog-box">
     <div class="arkad-dialog-portrait">
-      <div class="arkad-dialog-ico">👴</div>
+      <div class="arkad-dialog-avatar is-joy" id="arkad-dialog-avatar" role="img" aria-label="Arkád, strážce pokladu"></div>
       <div class="arkad-dialog-pname">Arkád</div>
     </div>
     <div class="arkad-dialog-bubble" id="arkad-dialog-bubble">
@@ -8383,21 +8568,35 @@ function closeSecretModal() {
   document.getElementById('modal-secret').classList.add('hidden');
 }
 
-// Confetti burst – spawn emoji particles from center
+// Oslava – padající zlaté mince + jiskry (dřív emoji konfety).
+// Parametr emojis zůstává kvůli volajícím, grafika je jednotná.
 function spawnConfetti(x, y, emojis) {
-  const list = emojis || ['⭐','🌟','✨','💛','🌳','🔯'];
-  const count = 12;
-  for (let i = 0; i < count; i++) {
-    const el = document.createElement('div');
-    el.className = 'confetti';
-    el.textContent = list[i % list.length];
-    el.style.left  = (x + (Math.random() - .5) * 180) + 'px';
-    el.style.top   = (y + (Math.random() - .5) * 120) + 'px';
-    el.style.fontSize = (16 + Math.random() * 14) + 'px';
-    el.style.animationDelay = (Math.random() * .25) + 's';
-    el.style.animationDuration = (.8 + Math.random() * .5) + 's';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1400);
+  if (window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 16; i++) {
+    const coin = document.createElement('img');
+    coin.src = 'assets/mg/coin.svg'; coin.alt = '';
+    coin.className = 'confetti-coin';
+    const size = 26 + Math.random() * 22;
+    coin.style.width = coin.style.height = size + 'px';
+    coin.style.left = (x + (Math.random() - .5) * 320) + 'px';
+    coin.style.top  = (y + (Math.random() - .5) * 90) + 'px';
+    coin.style.setProperty('--fall', (190 + Math.random() * 170) + 'px');
+    coin.style.animationDelay = (Math.random() * .35) + 's';
+    document.body.appendChild(coin);
+    setTimeout(() => coin.remove(), 2100);
+  }
+  for (let i = 0; i < 12; i++) {
+    const spark = document.createElement('div');
+    spark.className = 'confetti-spark';
+    spark.textContent = '✦';
+    spark.style.left = (x + (Math.random() - .5) * 300) + 'px';
+    spark.style.top  = (y + (Math.random() - .5) * 110) + 'px';
+    spark.style.fontSize = (14 + Math.random() * 16) + 'px';
+    spark.style.setProperty('--fall', (130 + Math.random() * 140) + 'px');
+    spark.style.animationDelay = (Math.random() * .3) + 's';
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 1800);
   }
 }
 
@@ -8470,7 +8669,7 @@ function markStoryRead(idx) {
         [
           { label: '🎮 Pojďme!',     action: function(){ startMinigame(idx); } },
           { label: 'Možná později',  response: 'Dobrá. Hra na tebe v tajemstvích počká, ' + name + '. Nikam neuteče.' }
-        ]
+        ], 'joy'
       );
     } else {
       // Hra ještě není hotová → standardní reakce po dočtení
@@ -9772,13 +9971,17 @@ function showCeremony(newRankIdx) {
   const prev = RANKS[prevIdx];
   const next = RANKS[newRankIdx];
 
-  document.getElementById('cer-seal').textContent  = next.ico;
+  document.getElementById('cer-seal').innerHTML =
+    '<span class="bab-icon">' + ikona(RANK_ICON[newRankIdx], {size:56}) + '</span>';
   document.getElementById('cer-from').textContent  = 'Z ' + prev.name.toLowerCase() + '...';
   document.getElementById('cer-to').textContent    = '...na ' + next.name;
   document.getElementById('cer-quote').textContent =
     'Od tohoto dne jsi ' + next.name + '. Babylon tě zná.';
 
   overlay.classList.remove('hidden');
+  if (typeof spawnConfetti === 'function') {
+    spawnConfetti(window.innerWidth / 2, window.innerHeight * 0.3);
+  }
   // zablokuj scroll pod modalem
   document.body.style.overflow = 'hidden';
 }
@@ -10210,7 +10413,7 @@ function openSealDetail(id) {
   const seal = getSeal(id);
   if (!seal) return;
   const isUn = isSealUnlocked(id);
-  document.getElementById('seal-mod-ico').textContent   = isUn ? seal.ico : '🔒';
+  document.getElementById('seal-mod-ico').innerHTML     = isUn ? ikonaFor(SEAL_ICON, seal.id, seal.ico) : '🔒';
   document.getElementById('seal-mod-title').textContent = seal.name;
   document.getElementById('seal-mod-body').textContent  = isUn ? seal.body : ('Ještě neobjeveno.\n' + seal.hint);
   const dateEl = document.getElementById('seal-mod-date');
@@ -11263,7 +11466,7 @@ function openArtifactDetail(id) {
   const it = found.item;
   const isUn = _isArtifactUnlocked(id);
 
-  document.getElementById('art-mod-ico').textContent   = isUn ? it.ico : '🔒';
+  document.getElementById('art-mod-ico').innerHTML     = isUn ? ikonaFor(COLL_ICON, it.id, it.ico) : '🔒';
   document.getElementById('art-mod-title').textContent = it.name;
   document.getElementById('art-mod-origin').textContent = isUn ? it.origin : '';
   document.getElementById('art-mod-body').textContent  = isUn ? it.body : 'Tento artefakt se ti ještě neukázal. Pokračuj v cestě Babylonem.';
@@ -11831,12 +12034,15 @@ function getArkadDialogue(context, overrides) {
  * @param {string} text - připravený text (výsledek getArkadDialogue)
  * @param {Array}  choices - [{ label, response }] — po kliknutí ukáže odpověď
  */
-function openArkadModal(text, choices) {
+function openArkadModal(text, choices, mood) {
   const modal = document.getElementById('modal-arkad');
   if (!modal) return;
 
   const bubble = document.getElementById('arkad-dialog-bubble');
   if (bubble) bubble.innerHTML = text;
+  const avatar = document.getElementById('arkad-dialog-avatar');
+  if (avatar) avatar.className = 'arkad-dialog-avatar is-' +
+    (mood === 'joy' || mood === 'support' ? mood : 'think');
 
   const choicesEl = document.getElementById('arkad-dialog-choices');
   if (choicesEl) {
@@ -11943,7 +12149,9 @@ function triggerArkadEvent(context, overrides) {
   const text = getArkadDialogue(context, overrides);
   if (!text) return;
   // Zobrazíme modal s malým zpožděním (po animaci/ceremonii)
-  setTimeout(() => openArkadModal(text, []), 800);
+  const mood = (context === 'story_finish' || context === 'challenge_done' ||
+    context === 'rank_up') ? 'joy' : 'think';
+  setTimeout(() => openArkadModal(text, [], mood), 800);
 }
 
 /** Napojení hooku na povýšení hodnosti. */
