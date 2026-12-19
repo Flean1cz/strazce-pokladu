@@ -5152,7 +5152,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   padding:14px 20px;border-radius:var(--r-card);
   border:2px solid rgba(200,134,10,.7);
   box-shadow:0 10px 28px rgba(0,0,0,.45);
-  white-space:normal;width:max-content;max-width:min(92vw,420px);z-index:1100}
+  white-space:normal;width:max-content;max-width:min(92vw,420px);z-index:1100;pointer-events:none}
 
 /* Konfety: padající mince + zlaté jiskry místo emoji */
 .confetti-coin{position:fixed;z-index:1200;pointer-events:none;
@@ -6848,14 +6848,132 @@ function saveLocal() {
   }
 }
 
-/* ═══ TOAST ═══ */
+/* ═══ TOAST + FRONTA POPUPŮ ═══
+   Oslavné popupy (tajemství, ceremonie, týdenní vyhodnocení, Arkád,
+   pojmenování stromu) a toasty se zobrazují jeden po druhém, ne přes
+   sebe. Pořadí ve frontě: tajemství → ceremonie → týdenní vyhodnocení
+   → Arkád → strom → toasty. Mění se jen pořadí zobrazení, logika
+   odemykání a dat zůstává stejná. */
 let _tt;
-function toast(msg, dur=2800) {
+const _POPUP_PRIO = { secret:10, ceremony:20, 'week-eval':25, arkad:30, tree:35, toast:40 };
+let _popupQueue = [];
+let _popupActive = null;
+let _popupCollectTimer = null;
+let _popupSeq = 0;
+
+function _enqueuePopup(kind, show, opts) {
+  opts = opts || {};
+  // Stejný modal dvakrát ve frontě nedává smysl (např. opakovaná
+  // kontrola povýšení) – druhou žádost zahodíme.
+  if (kind !== 'toast' &&
+      ((_popupActive && _popupActive.kind === kind) ||
+       _popupQueue.some(q => q.kind === kind))) return;
+  if (kind === 'toast') {
+    if (_popupQueue.some(q => q.kind === 'toast' && q.msg === opts.msg)) return;
+    const waiting = _popupQueue.filter(q => q.kind === 'toast');
+    if (waiting.length >= 4) _popupQueue.splice(_popupQueue.indexOf(waiting[0]), 1);
+  }
+  _popupQueue.push({ kind, show, prio: _POPUP_PRIO[kind] || 50,
+                     seq: _popupSeq++, msg: opts.msg, dur: opts.dur });
+  // Ruční otevření (klik dítěte) předběhne běžící toast i sběrné okno;
+  // toast se vrátí do fronty a ukáže se po modalu.
+  if (opts.manual) {
+    if (_popupCollectTimer) { clearTimeout(_popupCollectTimer); _popupCollectTimer = null; }
+    if (_popupActive && _popupActive.kind === 'toast') _captureActiveToast();
+  }
+  // Sběrné okno: automatické oslavy chvíli počkají, aby se stihly
+  // seřadit podle priority (po přečtení povídky přijde tajemství
+  // i ceremonie skoro současně – tajemství má jít první).
+  if (!_popupActive && opts.collect && !_popupCollectTimer) {
+    _popupCollectTimer = setTimeout(() => { _popupCollectTimer = null; _popupPump(); }, 1100);
+    return;
+  }
+  if (!_popupCollectTimer) _popupPump();
+}
+
+function _captureActiveToast() {
+  const el = document.getElementById('toast');
+  clearTimeout(_tt);
+  if (el) el.classList.add('hidden');
+  const cur = _popupActive;
+  _popupActive = null;
+  if (cur && cur.kind === 'toast') {
+    cur.seq = _popupSeq++;
+    _popupQueue.push(cur);
+  }
+}
+
+// Viditelný toast schovej před modalem a vrať ho do fronty,
+// aby nepřekrýval tlačítka modalu.
+function _captureVisibleToast() {
+  if (_popupActive && _popupActive.kind === 'toast') { _captureActiveToast(); return; }
+  const el = document.getElementById('toast');
+  if (el && !el.classList.contains('hidden') && el.textContent) {
+    const msg = el.textContent;
+    clearTimeout(_tt);
+    el.classList.add('hidden');
+    if (!_popupQueue.some(q => q.kind === 'toast' && q.msg === msg)) {
+      _popupQueue.push({ kind:'toast', prio:_POPUP_PRIO.toast, seq:_popupSeq++,
+                         msg, dur:3000, show:() => _showToast(msg, 3000) });
+    }
+  }
+}
+
+function _popupPump() {
+  if (_popupActive || _popupCollectTimer || !_popupQueue.length) return;
+  // Jiný modal (formulář, detail pečeti…) je právě otevřený – počkej,
+  // až se zavře, a zkus to znovu. Nic se nezobrazí přes něj.
+  if (document.querySelector('.modal-overlay:not(.hidden), .ceremony-overlay:not(.hidden)')) {
+    setTimeout(_popupPump, 600);
+    return;
+  }
+  _popupQueue.sort((a, b) => (a.prio - b.prio) || (a.seq - b.seq));
+  const item = _popupQueue.shift();
+  _popupActive = item;
+  if (item.kind !== 'toast') _captureVisibleToast();
+  item.show();
+  if (item.kind === 'toast') {
+    clearTimeout(_tt);
+    _tt = setTimeout(() => {
+      const el = document.getElementById('toast');
+      if (el) el.classList.add('hidden');
+      if (_popupActive === item) _popupActive = null;
+      _popupPump();
+    }, item.dur || 2800);
+  }
+}
+
+function _popupDone(kind) {
+  if (_popupActive && _popupActive.kind === kind) _popupActive = null;
+  _popupPump();
+}
+
+function _showToast(msg, dur) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.remove('hidden');
+}
+
+function toast(msg, dur=2800) {
+  // Během oslavného modalu (nebo když modal čeká ve frontě) toast
+  // neukazuj přes něj – zařaď ho na konec fronty. Okamžitá zpětná
+  // vazba ve formulářích (validace) se ukazuje hned jako dřív.
+  const celebrationOpen = ['modal-secret','modal-ceremony','modal-arkad','modal-week-eval']
+    .some(id => { const e = document.getElementById(id);
+                  return e && !e.classList.contains('hidden'); });
+  const modalWaiting = _popupQueue.some(q => q.kind !== 'toast');
+  if (celebrationOpen || modalWaiting ||
+      (_popupActive && _popupActive.kind !== 'toast' && _popupActive.kind !== 'tree')) {
+    _enqueuePopup('toast', () => _showToast(msg, dur), { msg, dur });
+    return;
+  }
+  _showToast(msg, dur);
   clearTimeout(_tt);
-  _tt = setTimeout(() => el.classList.add('hidden'), dur);
+  _tt = setTimeout(() => {
+    document.getElementById('toast').classList.add('hidden');
+    if (_popupActive && _popupActive.kind === 'toast') _popupActive = null;
+    _popupPump();
+  }, dur);
 }
 
 /* ═══ DRIVE ═══ */
@@ -7395,6 +7513,9 @@ function checkWeeklyTaskEvaluation() {
 }
 
 function showWeeklyEvaluationModal(results) {
+  _enqueuePopup('week-eval', () => _showWeeklyEvaluationModalNow(results), { collect:true });
+}
+function _showWeeklyEvaluationModalNow(results) {
   const body = document.getElementById('week-eval-body');
   if (body) {
     body.innerHTML = results.map(r =>
@@ -8595,11 +8716,16 @@ const SECRET_DATA = [
 
 const ROMAN_NUMS = ['I','II','III','IV','V','VI','VII'];
 
-function openSecretModal(idx) {
-  const s    = STORIES[idx];
-  const data = SECRET_DATA[idx];
+function openSecretModal(idx, opts) {
   const unlocked = state.progression.unlocked_secrets.includes(idx);
   if (!unlocked) { toast('🔒 Přečti příběh č.'+(idx+1)+' pro odemčení!'); return; }
+  const manual = !!(opts && opts.manual);
+  _enqueuePopup('secret', () => _openSecretModalNow(idx),
+                { manual, collect: !manual });
+}
+function _openSecretModalNow(idx) {
+  const s    = STORIES[idx];
+  const data = SECRET_DATA[idx];
 
   document.getElementById('smo-ico').innerHTML     = '<span class="bab-icon">' + ikona(STORY_ICON[idx], {size:44}) + '</span>';
   document.getElementById('smo-num').textContent   = 'TAJEMSTVÍ ' + ROMAN_NUMS[idx];
@@ -8626,6 +8752,7 @@ function openSecretModal(idx) {
 
 function closeSecretModal() {
   document.getElementById('modal-secret').classList.add('hidden');
+  _popupDone('secret');
 }
 
 // Oslava – padající zlaté mince + jiskry (dřív emoji konfety).
@@ -9048,9 +9175,10 @@ document.getElementById('task-grid').addEventListener('click', e => {
   if (!cell) return;
   toggleTaskDone(cell.dataset.taskId, cell.dataset.date);
 });
-document.getElementById('week-eval-close-btn').addEventListener('click', () =>
-  document.getElementById('modal-week-eval').classList.add('hidden')
-);
+document.getElementById('week-eval-close-btn').addEventListener('click', () => {
+  document.getElementById('modal-week-eval').classList.add('hidden');
+  _popupDone('week-eval');
+});
 
 /* ════════════════════════════════════
    FÁZE 4 – Secret modal listeners
@@ -9069,7 +9197,7 @@ document.getElementById('secrets-grid').addEventListener('click', e => {
   const card = e.target.closest('.secret-card');
   if (!card) return;
   const idx = parseInt(card.id.replace('secret-card-',''));
-  if (!isNaN(idx)) openSecretModal(idx);
+  if (!isNaN(idx)) openSecretModal(idx, { manual:true });
 });
 
 /* ════════════════════════════════════
@@ -10025,6 +10153,9 @@ function renderRank() {
 
 /** Zobrazí ceremonii povýšení pro daný rank index. */
 function showCeremony(newRankIdx) {
+  _enqueuePopup('ceremony', () => _showCeremonyNow(newRankIdx), { collect:true });
+}
+function _showCeremonyNow(newRankIdx) {
   const overlay = document.getElementById('modal-ceremony');
   if (!overlay) return;
   const prevIdx = Math.max(0, newRankIdx - 1);
@@ -10054,6 +10185,7 @@ function confirmCeremony() {
   if (!r || r.pending_ceremony === null || r.pending_ceremony === undefined) {
     document.getElementById('modal-ceremony').classList.add('hidden');
     document.body.style.overflow = '';
+    _popupDone('ceremony');
     return;
   }
   const newIdx = r.pending_ceremony;
@@ -10063,6 +10195,7 @@ function confirmCeremony() {
 
   document.getElementById('modal-ceremony').classList.add('hidden');
   document.body.style.overflow = '';
+  _popupDone('ceremony');
 
   renderRank();
   toast('🎖️ Přijal jsi titul ' + RANKS[newIdx].name + '!', 4000);
@@ -10484,10 +10617,12 @@ function openSealDetail(id) {
   } else {
     dateEl.textContent = '';
   }
+  _captureVisibleToast();
   document.getElementById('modal-seal').classList.remove('hidden');
 }
 function closeSealDetail() {
   document.getElementById('modal-seal').classList.add('hidden');
+  _popupPump();
 }
 
 // Rozšiřujeme hook Moudrosti o kontrolu pečetí
@@ -10631,9 +10766,12 @@ function showTreeNamingPrompt() {
   if (!state.tree) return;
   if (state.tree.name) return;                  // už má jméno
   if (state.tree.name_prompt_shown) return;     // už se nabídlo
+  _enqueuePopup('tree', _showTreeNamingPromptNow, {});
+}
+function _showTreeNamingPromptNow() {
   // Zobraz modal
   const modal = document.getElementById('modal-tree-name');
-  if (!modal) return;
+  if (!modal) { _popupDone('tree'); return; }
   modal.classList.remove('hidden');
   setTimeout(() => {
     const inp = document.getElementById('tree-name-inp');
@@ -10644,6 +10782,7 @@ function showTreeNamingPrompt() {
 function hideTreeNamingPrompt(markShown) {
   const modal = document.getElementById('modal-tree-name');
   if (modal) modal.classList.add('hidden');
+  _popupDone('tree');
   if (markShown) {
     state.tree.name_prompt_shown = true;
     scheduleSave();
@@ -11538,10 +11677,12 @@ function openArtifactDetail(id) {
   } else {
     dateEl.textContent = '';
   }
+  _captureVisibleToast();
   document.getElementById('modal-artifact').classList.remove('hidden');
 }
 function closeArtifactDetail() {
   document.getElementById('modal-artifact').classList.add('hidden');
+  _popupPump();
 }
 
 /** Rozšíření wisdom hooku o kontrolu artefaktů. */
@@ -12096,7 +12237,11 @@ function getArkadDialogue(context, overrides) {
  * @param {string} text - připravený text (výsledek getArkadDialogue)
  * @param {Array}  choices - [{ label, response }] — po kliknutí ukáže odpověď
  */
-function openArkadModal(text, choices, mood) {
+function openArkadModal(text, choices, mood, opts) {
+  _enqueuePopup('arkad', () => _openArkadModalNow(text, choices, mood),
+                { manual: !!(opts && opts.manual) });
+}
+function _openArkadModalNow(text, choices, mood) {
   const modal = document.getElementById('modal-arkad');
   if (!modal) return;
 
@@ -12136,6 +12281,7 @@ function openArkadModal(text, choices, mood) {
 function closeArkadModal() {
   const modal = document.getElementById('modal-arkad');
   if (modal) modal.classList.add('hidden');
+  _popupDone('arkad');
 }
 
 /**
@@ -12201,7 +12347,7 @@ function openArkadFromNadvori() {
     ];
   }
 
-  openArkadModal(text, choices);
+  openArkadModal(text, choices, undefined, { manual:true });
 }
 
 /** Automatický dialog — Arkád se ozve sám při klíčové události. */
