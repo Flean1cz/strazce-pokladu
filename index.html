@@ -4962,6 +4962,27 @@ button:disabled{opacity:.45;cursor:not-allowed}
   padding:8px 14px;font-variant-numeric:tabular-nums}
 .minigame-daily-note{font-size:13px;font-style:normal;color:var(--sand-75);margin-top:10px}
 
+/* MINI HRY 2026-12/2: Arkád průvodce + ilustrované ikony místo emoji */
+.mg-guide{display:flex;gap:12px;align-items:flex-start;max-width:480px;margin:4px auto 14px;padding:0 16px}
+.mg-guide-avatar{width:64px;height:64px;border-radius:50%;flex-shrink:0;border:2px solid rgba(200,134,10,.8);
+  box-shadow:0 4px 12px rgba(0,0,0,.4);background-image:url('assets/mg/arkad-expressions.svg');
+  background-size:300% 100%;background-repeat:no-repeat;animation:arkadFloat 4s ease-in-out infinite}
+.mg-guide-avatar.is-think{background-position:0% 50%}
+.mg-guide-avatar.is-joy{background-position:50% 50%}
+.mg-guide-avatar.is-support{background-position:100% 50%}
+.mg-guide-bubble{position:relative;flex:1;background:rgba(245,230,195,.12);
+  border:1px solid rgba(245,166,35,.4);border-radius:18px;border-top-left-radius:6px;
+  padding:12px 16px;font:700 16px/1.45 var(--font-body);color:var(--sand)}
+.mg-guide-bubble b{color:var(--gold-hi)}
+.mg-art-icon{width:72px;height:72px;border-radius:16px;margin:0 auto 8px;
+  border:2px solid rgba(200,134,10,.55);box-shadow:0 4px 10px rgba(0,0,0,.35);
+  background-repeat:no-repeat;background-color:#2a1a08}
+#screen-minigame .mg1-item-icon:has(.mg-art-icon),#screen-minigame .mg4-item-icon:has(.mg-art-icon),
+#screen-minigame .mg6-item-icon:has(.mg-art-icon){width:auto;height:auto;background:none;border:0;box-shadow:none;margin:0}
+.mg-coin-fall{position:fixed;top:-56px;width:44px;height:44px;z-index:60;pointer-events:none;
+  animation:mgCoinFall 1.9s ease-in forwards}
+@keyframes mgCoinFall{to{transform:translateY(108vh) rotate(340deg);opacity:.15}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -5461,6 +5482,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="sec-hdr">
   <button class="back-btn" data-back="tajemstvi">‹</button>
   <div class="sec-title" id="minigame-title">🎮 Mistrovská hra</div>
+</div>
+<div class="mg-guide" id="mg-guide" hidden>
+  <div class="mg-guide-avatar is-think" id="mg-guide-avatar" role="img" aria-label="Arkád, průvodce hrou"></div>
+  <div class="mg-guide-bubble" id="mg-guide-bubble"></div>
 </div>
 <div id="minigame-canvas-wrap">
   <!-- konkrétní hra se vykreslí sem přes window.renderMinigame_N(idx) -->
@@ -7218,6 +7243,76 @@ function canEarnWisdomToday(idx) {
   return lastWisdomDate !== today;
 }
 
+/* Arkád průvodce + ilustrované ikony mini her (assets/mg, sprite sheety) */
+var MG_ART = {
+  need:{file:'assets/mg/icons-need.svg',rows:3}, home:{file:'assets/mg/icons-home.svg',rows:3},
+  bazaar:{file:'assets/mg/icons-bazaar.svg',rows:4}
+};
+var MG_ART_MAP = {
+  l1_bread:['need',0,0],l1_candy:['need',1,0],l1_water:['need',2,0],l1_toy:['need',3,0],
+  l1_textbook:['need',4,0],l1_balloon:['need',5,0],l2_shoes_broken:['need',0,1],
+  l2_shoes_fashion:['need',0,1],l2_winter_coat:['need',1,1],l2_third_hoodie:['need',2,1],
+  l2_glasses:['need',3,1],l2_soda:['need',4,1],l3_phone_first:['need',5,1],
+  l3_phone_newer:['need',5,1],l3_book_school:['need',0,2],l3_book_collection:['need',0,2],
+  l3_haircut:['need',1,2],l3_game_skin:['need',2,2],
+  r1_bed:['home',0,0],r1_desk:['home',1,0],r1_lamp:['home',2,0],r1_shelf:['home',3,0],
+  r1_rug:['home',4,0],r1_curtain:['home',5,0],r1_tv:['home',0,1],r1_chandel:['home',1,1],
+  r2_desk:['home',1,0],r2_chair:['home',2,1],r2_lamp:['home',2,0],r2_library:['home',3,1],
+  r2_globe:['home',4,1],r2_curtain:['home',5,0],r2_aquar:['home',5,1],r2_console:['home',0,2],
+  r3_sofa:['home',1,2],r3_table:['home',2,2],r3_lamp:['home',2,0],r3_rug:['home',4,0],
+  r3_shelf:['home',5,2],r3_curtain:['home',5,0],r3_flowers:['home',3,2],r3_tv:['home',0,1],
+  r3_chandel:['home',1,1],r3_pool:['home',4,2],
+  m1_vata:['bazaar',0,0],m1_balon:['bazaar',1,0],m1_pocty:['bazaar',2,0],m1_teser:['bazaar',3,0],
+  m1_budka:['bazaar',4,0],m1_police:['bazaar',5,0],m1_amulet:['bazaar',0,1],
+  m2_lizatko:['bazaar',1,1],m2_maslicka:['bazaar',2,1],m2_bylinky:['bazaar',3,1],
+  m2_cteni:['bazaar',4,1],m2_sirup:['bazaar',5,1],m2_smlouva:['bazaar',0,2],
+  m2_koruna:['bazaar',1,2],m2_sazka:['bazaar',2,2],m3_dort:['bazaar',3,2],
+  m3_spiz:['bazaar',4,2],m3_karto:['bazaar',5,2],m3_mapa:['bazaar',5,2],
+  m3_alch:['bazaar',0,3],m3_elixir:['bazaar',1,3],m3_prsten:['bazaar',2,3],m3_hazard:['bazaar',3,3]
+};
+function mgArtIcon(id, fallbackEmoji) {
+  var m = MG_ART_MAP[id];
+  if (!m) return fallbackEmoji;
+  var sheet = MG_ART[m[0]];
+  var x = (m[1] * 100 / 5).toFixed(2), y = (m[2] * 100 / (sheet.rows - 1)).toFixed(2);
+  return '<div class="mg-art-icon" role="img" aria-hidden="true" style="background-image:url(\'' + sheet.file +
+    '\');background-size:600% ' + (sheet.rows * 100) + '%;background-position:' + x + '% ' + y + '%"></div>';
+}
+var MG_GUIDE_LINES = [
+  'Chytej mince, strážče — ale jednu z deseti si vždy nech pro sebe!',
+  'Rozmysli se: co opravdu <b>potřebuješ</b> a co jen <b>chceš</b>?',
+  'Sleduj, jak zlato roste, když ho necháš pracovat.',
+  'Pozor na lháře! Radu přijímej jen od těch, kdo věci rozumí.',
+  'Postav si vlastní hrad — útulný, ale v rozpočtu.',
+  'Rezerva tě zachrání, když přijdou zadní vrátka.',
+  'Na bazaru vyhrává moudrost, ne lesklé pozlátko.'
+];
+function mgGuideShow(idx) {
+  var g = document.getElementById('mg-guide');
+  if (!g) return;
+  g.hidden = false;
+  document.getElementById('mg-guide-avatar').className = 'mg-guide-avatar is-think';
+  document.getElementById('mg-guide-bubble').innerHTML = MG_GUIDE_LINES[idx] || '';
+}
+function mgGuideResult(score) {
+  var g = document.getElementById('mg-guide');
+  if (!g || g.hidden) return;
+  var joy = score >= 60;
+  document.getElementById('mg-guide-avatar').className = 'mg-guide-avatar ' + (joy ? 'is-joy' : 'is-support');
+  document.getElementById('mg-guide-bubble').innerHTML = joy
+    ? 'Výborně, strážče! Tvá moudrost právě porostla. 🪙'
+    : 'Nevadí — i mistři se učí. Zítra to zkusíme znovu, věřím ti!';
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (var i = 0; i < 14; i++) {
+    var c = document.createElement('img');
+    c.src = 'assets/mg/coin.svg'; c.alt = ''; c.className = 'mg-coin-fall';
+    c.style.left = (4 + Math.random() * 90) + 'vw';
+    c.style.animationDelay = (Math.random() * 0.7) + 's';
+    document.body.appendChild(c);
+    (function(el){ setTimeout(function(){ el.remove(); }, 2900); })(c);
+  }
+}
+
 function startMinigame(idx) {
   if (!isMinigameUnlocked(idx)) {
     toast('🔒 Nejdřív přečti příběh ' + (idx+1));
@@ -7230,6 +7325,7 @@ function startMinigame(idx) {
 
   var game = MINIGAMES[idx];
   showScreen('minigame');
+  mgGuideShow(idx);
 
   var titleEl = document.getElementById('minigame-title');
   if (titleEl) titleEl.innerHTML = '<span class="bab-icon" style="display:inline-flex;vertical-align:-4px;margin-right:6px;">' + ikona(MG_ICON[idx], {size:22}) + '</span>' + game.title;
@@ -7277,6 +7373,7 @@ function finishMinigame(idx, wisdomEarned) {
 
   scheduleSave();
   renderSecrets();
+  mgGuideResult(wisdomEarned);
 
   return { wisdomGiven: wisdomGiven, isNewBest: isNewBest, previousBest: previousBest };
 }
@@ -13423,7 +13520,7 @@ window.renderMinigame_1 = function(idx) {
       '<div class="mg1-progress">Kolo ' + currentLevel + ' / 3 · Karta ' + (cardIndex + 1) + ' / ' + CARDS_PER_LEVEL + '</div>' +
       '<div class="mg1-scorebar">✨ ' + roundScore + ' / 30</div>' +
       '<div class="mg1-item-card">' +
-        '<div class="mg1-item-icon">' + card.icon + '</div>' +
+        '<div class="mg1-item-icon">' + mgArtIcon(card.id, card.icon) + '</div>' +
         '<div class="mg1-item-label">' + card.label + '</div>' +
       '</div>' +
       '<div class="mg1-zones">' +
@@ -13461,7 +13558,7 @@ window.renderMinigame_1 = function(idx) {
       '<div class="mg1-progress">Kolo ' + currentLevel + ' / 3 · Karta ' + (cardIndex + 1) + ' / ' + CARDS_PER_LEVEL + '</div>' +
       '<div class="mg1-scorebar">✨ ' + roundScore + ' / 30</div>' +
       '<div class="mg1-item-card">' +
-        '<div class="mg1-item-icon">' + card.icon + '</div>' +
+        '<div class="mg1-item-icon">' + mgArtIcon(card.id, card.icon) + '</div>' +
         '<div class="mg1-item-label">' + card.label + '</div>' +
       '</div>' +
       '<div class="mg1-feedback ' + cssClass + '">' +
@@ -14824,7 +14921,7 @@ window.renderMinigame_4 = function(idx) {
       var it = room.items[i];
       html +=
         '<div class="mg4-item" data-id="' + it.id + '">' +
-          '<div class="mg4-item-icon">' + it.icon + '</div>' +
+          '<div class="mg4-item-icon">' + mgArtIcon(it.id, it.icon) + '</div>' +
           '<div class="mg4-item-name">' + it.name + '</div>' +
           '<div class="mg4-item-price">💰 ' + it.price + '</div>' +
         '</div>';
@@ -15949,7 +16046,7 @@ window.renderMinigame_6 = function(idx) {
     return '' +
       '<div class="' + classes + '" data-id="' + item.id + '">' +
         badge +
-        '<div class="mg6-item-icon">' + item.icon + '</div>' +
+        '<div class="mg6-item-icon">' + mgArtIcon(item.id, item.icon) + '</div>' +
         '<div class="mg6-item-name">' + item.name + '</div>' +
         costHtml +
         gainHtml +
