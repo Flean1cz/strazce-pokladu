@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.36.0'; // namluvené povídky ElevenLabs (audio/*.b64.txt, líně) + Web Speech záloha
+const VERSION = 'v2.37.0'; // odlehčení repa: smazané mrtvé assety, pyramida jako soubor, audio relativní cestou
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
@@ -28,7 +28,8 @@ const WARMUP_ASSETS = [
   './mg0-bg.jpg',
   './bg-dawn.jpg', './bg-day.jpg', './bg-golden.jpg',
   './assets/bg-babylon.svg', './assets/arkad.svg',
-  './assets/chest-spend.svg', './assets/jar-save.svg', './assets/chest-give.svg'
+  './assets/chest-spend.svg', './assets/jar-save.svg', './assets/chest-give.svg',
+  './assets/pyramida.svg'
 ];
 
 // ═══ INSTALL ═══
