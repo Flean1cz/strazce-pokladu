@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.34.1'; // design + oprava zaseknutí při prvním spuštění (warm-up mimo install, Range bypass)
+const VERSION = 'v2.33.1'; // ← oprava zaseknutí při prvním spuštění (warm-up mimo install, Range bypass)
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
