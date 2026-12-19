@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.44.0'; // Fronta popupů – jeden po druhém
+const VERSION = 'v2.45.0'; // Desátek: plocha na obrazovku, klepnutí na truhlu, pomalejší mince
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
