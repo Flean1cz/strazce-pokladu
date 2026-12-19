@@ -3,7 +3,7 @@
 // Network-first pro HTML (vždy čerstvé), cache-first pro assets
 // ═══════════════════════════════════════════════════════
 
-const VERSION = 'v2.33.0'; // ← SW dieta: precache jen shell (atomicky), těžké assety best-effort + runtime cache
+const VERSION = 'v2.34.0'; // design: tlačítka, písmo a nová grafika // ← SW dieta: precache jen shell (atomicky), těžké assety best-effort + runtime cache
 const CACHE = `strazce-${VERSION}`;
 
 // ═══ CORE — kritický shell aplikace ═══
@@ -25,7 +25,9 @@ const CORE_ASSETS = [
 const WARMUP_ASSETS = [
   './intro.mp4',               // 4 MB — hlavní důvod diety
   './mg0-bg.jpg',
-  './bg-dawn.jpg', './bg-day.jpg', './bg-golden.jpg'
+  './bg-dawn.jpg', './bg-day.jpg', './bg-golden.jpg',
+  './assets/bg-babylon.svg', './assets/arkad.svg',
+  './assets/chest-spend.svg', './assets/jar-save.svg', './assets/chest-give.svg'
 ];
 
 // ═══ INSTALL ═══
