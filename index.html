@@ -5165,6 +5165,21 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @keyframes confettiSpark{0%{opacity:0;transform:translateY(0) scale(.5) rotate(0)}
   25%{opacity:1}100%{opacity:0;transform:translateY(var(--fall,160px)) scale(1.15) rotate(160deg)}}
 
+/* ═══ ARKÁD MUDRC 2026-12: velká scéna, jak radí klukům ═══
+   assets/arkad-mudrc.svg (840px WebP v SVG, ~134 kB), líně
+   načítaná (loading=lazy), offline ji drží runtime cache SW.
+   Malé výrazy Arkáda v mini hrách zůstávají beze změny. */
+.arkad-mudrc-banner{display:block;width:100%;height:172px;object-fit:cover;
+  object-position:center 38%;border-radius:14px;
+  border:1px solid rgba(245,166,35,.5);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+#modal-secret .arkad-mudrc-banner{margin:0 0 16px}
+.arkad-dialog-portrait{padding:0 0 14px;background:none;text-align:center}
+.arkad-dialog-scene{height:188px;border:none;border-radius:0;
+  border-bottom:1px solid rgba(245,166,35,.35);box-shadow:none}
+.arkad-dialog-avatar{width:72px;height:72px;margin:-36px auto 0;position:relative;z-index:2}
+.reader-mudrc{height:auto;aspect-ratio:16/10;margin:0 0 16px;
+  border-color:rgba(139,94,60,.45);box-shadow:0 6px 18px rgba(74,44,8,.35)}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -5608,6 +5623,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="scroll-container">
     <div class="scroll-rod"></div>
     <div class="scroll-body">
+      <img class="arkad-mudrc-banner reader-mudrc" src="assets/arkad-mudrc.svg" alt="Arkád mudrc radí Samuelovi a Oliverovi u truhly s mincemi" loading="lazy" decoding="async">
       <div class="scroll-audio">
         <div class="audio-btn" id="reader-audio-btn">🎵</div>
         <div>
@@ -5998,6 +6014,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 ══════════════════════════════════════ -->
 <div class="modal-overlay hidden" id="modal-secret">
   <div class="modal-box">
+    <img class="arkad-mudrc-banner" src="assets/arkad-mudrc.svg" alt="Arkád mudrc radí Samuelovi a Oliverovi u truhly s mincemi" loading="lazy" decoding="async">
     <span class="secret-modal-ico" id="smo-ico">⭐</span>
     <div class="secret-modal-num" id="smo-num">TAJEMSTVÍ I</div>
     <div class="secret-modal-title" id="smo-title">Název tajemství</div>
@@ -6181,6 +6198,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="modal-overlay hidden" id="modal-arkad">
   <div class="modal-box arkad-dialog-box">
     <div class="arkad-dialog-portrait">
+      <img class="arkad-mudrc-banner arkad-dialog-scene" src="assets/arkad-mudrc.svg" alt="Arkád mudrc radí Samuelovi a Oliverovi u truhly s mincemi" loading="lazy" decoding="async">
       <div class="arkad-dialog-avatar is-joy" id="arkad-dialog-avatar" role="img" aria-label="Arkád, strážce pokladu"></div>
       <div class="arkad-dialog-pname">Arkád</div>
     </div>
